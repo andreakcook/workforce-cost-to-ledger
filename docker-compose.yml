@@ -1,0 +1,28 @@
+# SQL Server 2022 Developer edition in a container, standing in for the on-premises server.
+# It runs the same engine a Windows server in a client's building would run.
+#   docker compose up -d          start it (needs WF_SA_PASSWORD in .env; see .env.example)
+#   docker compose down           stop it (data stays in the wf-sqldata volume)
+# Apple silicon: Docker Desktop runs this amd64 image through Rosetta (Settings > General).
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: workforce-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${WF_SA_PASSWORD:?Set WF_SA_PASSWORD in .env}
+      MSSQL_AGENT_ENABLED: "true"
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - wf-sqldata:/var/opt/mssql
+      - ./backups:/var/opt/mssql/backup
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+volumes:
+  wf-sqldata:

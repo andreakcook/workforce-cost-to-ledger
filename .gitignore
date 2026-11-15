@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+.packages/
+.tools/
+TestResults/
+*.trx
+
+# Secrets and local settings
+.env
+*.user
+.dn-env.sh
+
+# SQL Server backups and ops reports produced locally
+backups/
+reports/*
+!reports/sample-health-report.md
+
+# OS and editor files
+.DS_Store
+.vs/
+.vscode/
+.idea/
+__pycache__/

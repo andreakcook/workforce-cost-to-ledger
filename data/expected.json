@@ -1,0 +1,70 @@
+{
+ "totalPayroll": "1394521.12",
+ "payRuns": 13,
+ "variance": {
+  "payRunId": "PR-2026-19",
+  "costCenter": "CAR-LAK",
+  "account": "6010",
+  "payrollMinusLedger": "1240.00"
+ },
+ "unmappedCostCenter": {
+  "costCenter": "MOB-DTN",
+  "amount": "12919.50"
+ },
+ "overtimeSpikes": [
+  {
+   "payRunId": "PR-2026-12",
+   "costCenter": "SVC-NOR",
+   "overtimeHours": "77.25"
+  },
+  {
+   "payRunId": "PR-2026-13",
+   "costCenter": "SVC-NOR",
+   "overtimeHours": "69.50"
+  },
+  {
+   "payRunId": "PR-2026-14",
+   "costCenter": "SVC-NOR",
+   "overtimeHours": "69.00"
+  },
+  {
+   "payRunId": "PR-2026-15",
+   "costCenter": "SVC-NOR",
+   "overtimeHours": "76.75"
+  }
+ ],
+ "paidAfterTermination": [
+  {
+   "employeeId": "E1068",
+   "workerId": "W41068",
+   "timesheetId": "TS-W41068-20260822",
+   "terminationDate": "2026-08-14"
+  }
+ ],
+ "rejectedTimesheets": [
+  "TS-W41039-20260912-ADJ"
+ ],
+ "hrisPayrollMatching": {
+  "inHrisNotPayroll": [
+   "E1200"
+  ],
+  "inPayrollNotHris": [
+   "W49001"
+  ],
+  "rateMismatch": [
+   {
+    "employeeId": "E1054",
+    "workerId": "W41054",
+    "hrisRate": "15.75",
+    "payrollRate": "15.00"
+   }
+  ]
+ },
+ "counts": {
+  "employees": 124,
+  "workers": 124,
+  "timesheets": 2242,
+  "payLines": 1474,
+  "budgetedPositions": 117
+ }
+}

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workforce Cost to Ledger</title>
+<meta name="description" content="Labor cost by department and site, overtime, vacancy, utilization and a payroll-to-ledger check, from a real SQL Server run on fictional sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Sora:wght@600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#16304A; --navy-soft:#8EA0B4; --teal:#22C0B2; --teal-text:#0D7A72; --teal-soft:#BFEBE6; --coral:#FD6846;
+          --cream:#FAF8F4; --sand:#F2EEE7; --body:#33475B; --muted:#5F6E84; --line:#E3E6EC; --gap:#B3372B; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--cream); color:var(--body); font:15px/1.55 "DM Sans",sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:40px 16px 64px; }
+  .eyebrow { font:600 12px "Sora",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-text); }
+  h1 { font:500 44px/1.1 "Cormorant Garamond",serif; color:var(--navy); margin:8px 0 12px; }
+  h2 { font:500 28px/1.2 "Cormorant Garamond",serif; color:var(--navy); margin:0 0 4px; }
+  h3 { font:600 11px "Sora",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--navy); margin:20px 0 8px; }
+  .lede { font-size:17px; max-width:780px; }
+  .beats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0 8px; }
+  .beat { background:#fff; border-top:3px solid var(--teal); padding:16px 18px; border-radius:4px; }
+  .beat b { display:block; font:600 11px "Sora",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--navy); margin-bottom:6px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:6px; padding:24px; margin-top:24px; }
+  .note { color:var(--muted); font-size:13px; margin:0 0 16px; }
+  .wins { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; }
+  .win { background:var(--sand); border-radius:6px; padding:18px; }
+  .win .big { font:500 34px/1.1 "Cormorant Garamond",serif; color:var(--navy); margin:4px 0; }
+  .win .label { font:600 11px "Sora",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--teal-text); }
+  .win p { margin:0; font-size:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font:600 11px "Sora",sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--navy);
+       border-bottom:2px solid var(--navy); padding:8px 10px; white-space:nowrap; }
+  td { border-bottom:1px solid var(--line); padding:9px 10px; vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.total td { font-weight:700; color:var(--navy); border-top:2px solid var(--navy); }
+  td.heat { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; font-size:12px; font-weight:500; padding:2px 9px; border-radius:999px; white-space:nowrap; background:var(--sand); }
+  .pill.ok { background:#E6F6F4; color:var(--teal-text); } .pill.gap { background:#FBEDEB; color:var(--gap); }
+  .muted { color:var(--muted); font-size:13px; }
+  svg text { font-family:"DM Sans",sans-serif; fill:var(--body); }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin:6px 0 0; }
+  .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; background:var(--c); vertical-align:-1px; }
+  .owner { font-size:13px; color:var(--muted); }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:13px; color:var(--muted); }
+  .meta b { color:var(--navy); font-weight:500; }
+  footer { margin-top:32px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; }
+  footer i { color:var(--coral); font-style:normal; }
+  a { color:var(--teal-text); }
+  .empty { padding:40px; text-align:center; color:var(--muted); }
+  @media (max-width:860px) { .beats, .grid2 { grid-template-columns:1fr; }  h1 { font-size:34px; } }
+  @media (max-width:520px) { section { padding:18px; } }
+  body.shot main { padding:16px; } body.shot section { margin-top:0; }
+</style>
+</head>
+<body>
+<main>
+  <div id="intro">
+    <div class="eyebrow">Getting data ready · Workforce cost to ledger</div>
+    <h1>What does our workforce actually cost, and does payroll match the ledger?</h1>
+    <p class="lede">The HRIS knows who is on staff, the payroll provider knows what everyone was paid, and the finance system knows what was booked.
+    This page is the output of one real run: a C# service pulled the HRIS and payroll provider APIs, plus finance's ledger export, into an on-premises SQL Server,
+    T-SQL allocated every dollar to a {department} and {site}, and the payroll register was checked against the ledger.
+    The sample employer, {Org}, is invented: three {sites}, hourly and salaried staff, a seasonal peak.</p>
+    <div class="beats">
+      <div class="beat"><b>The pain</b>For most multi-site employers, labor is the biggest line in the budget, and the number changes depending on who you ask. HR counts heads, payroll counts dollars, finance counts accounts.</div>
+      <div class="beat"><b>The question</b>"When leadership asks what one {department} at one {site} really costs to staff, how long does it take to answer, and whose number is it?"</div>
+      <div class="beat"><b>The answer</b>Labor cost by {department} and {site} that ties to the ledger to the cent, with overtime, vacancies and utilization beside it, and a short list of what needs a person's attention.</div>
+    </div>
+  </div>
+
+  <section id="wins">
+    <h2>What is working</h2>
+    <p class="note" id="period"></p>
+    <div class="wins" id="win-cards"></div>
+  </section>
+
+  <section id="cost">
+    <h2>Labor cost by {department} and {site}</h2>
+    <p class="note">Loaded cost: pay plus employer taxes and benefits at the rates in <code>ref.setting</code> (labeled assumptions).
+    {Site} administration is spread across each {site}'s {departments} by their share of paid hours, so every dollar lands on a {department}.</p>
+    <div class="table-wrap" id="cost-grid"></div>
+    <h3>Loaded cost by month</h3>
+    <div id="month-chart"></div>
+    <div class="legend" id="month-legend"></div>
+  </section>
+
+  <section id="people">
+    <h2>Overtime, vacancies and the link between them</h2>
+    <p class="note" id="story"></p>
+    <div class="grid2">
+      <div><h3>Overtime hours per pay run</h3><div id="ot-chart"></div>
+        <div class="legend"><span style="--c:var(--teal)" id="spot-legend"></span><span style="--c:var(--navy-soft)">Every other {costcenter}</span></div></div>
+      <div><h3>Vacancy rate at each pay period end</h3><div id="vacancy-chart"></div>
+        <p class="muted" id="open-now"></p></div>
+    </div>
+  </section>
+
+  <section id="capacity">
+    <h2>Utilization and a staffing pace check</h2>
+    <div class="grid2">
+      <div><h3>Paid hours against budgeted hours, by {department}</h3><div id="util-chart"></div>
+        <p class="muted">Above 100% means the {department} used more hours than its budgeted positions provide (overtime, extra shifts). Below means open seats or lighter schedules.</p></div>
+      <div><h3>Staffing pace check</h3>
+        <p class="muted" id="forecast-method"></p>
+        <div class="table-wrap" id="forecast-table"></div></div>
+    </div>
+  </section>
+
+  <section id="ledger">
+    <h2>Does payroll match the ledger?</h2>
+    <p class="note">The payroll register is what people were paid; the ledger is the book of record. Every pay run is compared by account and cost center.</p>
+    <div class="table-wrap" id="recon-table"></div>
+    <h3>Items for a person, each with an owner</h3>
+    <div class="table-wrap" id="exceptions"></div>
+  </section>
+
+  <section id="ops">
+    <h2>How the run went</h2>
+    <p class="note">From <code>etl.sync_run</code>, <code>etl.sync_step</code> and <code>ops.job_history</code>: the run log an IT team reads in the morning.</p>
+    <div class="grid2">
+      <div><h3>Last sync</h3><div class="table-wrap" id="steps"></div><div class="meta" id="sync-meta"></div></div>
+      <div><h3>Database operations (PowerShell)</h3><div class="table-wrap" id="jobs"></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <p id="generated"></p>
+    <p>Fictional employer ({Org}) and synthetic data. <i>●</i> Andrea K. Cook ·
+    <a href="https://github.com/andreakcook/workforce-cost-to-ledger">Repository</a> ·
+    <a href="https://andreakcook.github.io">More builds</a></p>
+  </footer>
+</main>
+<script src="results.js"></script>
+<script>
+(() => {
+  const R = window.WORKFORCE_RESULTS;
+  const $ = id => document.getElementById(id);
+  if (R) {
+    // Labels come from appsettings.json (Labels): Location or Branch or Clinic, Department or Program or Service line.
+    const L = Object.assign({ OrganizationName: "the sample employer", Site: "Site", Sites: "Sites", Department: "Department",
+                              Departments: "Departments", CostCenter: "Cost center" }, R.labels || {});
+    const tokens = { Org: L.OrganizationName, Site: L.Site, Sites: L.Sites, Department: L.Department, Departments: L.Departments,
+                     site: L.Site.toLowerCase(), sites: L.Sites.toLowerCase(), department: L.Department.toLowerCase(),
+                     departments: L.Departments.toLowerCase(), costcenter: L.CostCenter.toLowerCase() };
+    const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => tokens[k] ?? m);
+    const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) n.nodeValue = fill(n.nodeValue);
+    document.querySelectorAll("[content]").forEach(m => m.setAttribute("content", fill(m.getAttribute("content"))));
+    window.LBL = { ...L, ...tokens };
+  }
+  if (!R) {
+    document.querySelector("main").insertAdjacentHTML("afterbegin",
+      '<div class="empty">No results yet. Run <code>dotnet run --project src/WorkforceSync -- export</code> after a sync.</div>');
+    return;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n, d = 0) => (n < 0 ? "-$" : "$") + Math.abs(Number(n)).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const num = (n, d = 0) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (n, d = 0) => (Number(n) * 100).toFixed(d) + "%";
+  const short = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const monthName = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short" });
+  const table = (head, rows, numeric = []) =>
+    `<table><thead><tr>${head.map((h, i) => `<th class="${numeric.includes(i) ? "num" : ""}">${esc(h)}</th>`).join("")}</tr></thead>` +
+    `<tbody>${rows.map(r => `<tr class="${r.cls || ""}">${r.cells.map((c, i) => `<td class="${numeric.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  const s = R.summary[0];
+  $("period").textContent = `${s.pay_runs} biweekly pay runs, paid ${short(s.first_pay_date)} to ${short(s.last_pay_date)}, 2026. Fictional sample data.`;
+  $("generated").textContent = `Generated ${R.generatedAt} from a real run on SQL Server 2022 in a container standing in for an on-premises server.`;
+
+  // ---------------------------------------------------------------- wins first
+  const ot = R.overtimeByRun;
+  const LB = window.LBL;
+  const spot = R.spotlightStory[0];
+  const spotName = spot ? `${spot.dept_name}, ${spot.site_name}` : "";
+  if (spot) {
+    $("story").textContent = `${spot.most_open} budgeted seats in ${spotName} were open from ${short(spot.first_open)} to ${short(spot.last_open)}, through the busy season. ` +
+      "The overtime chart shows the cost of covering them, and how quickly it eased once the seats were filled.";
+    $("spot-legend").textContent = spotName;
+  }
+  const north = ot.map(r => Number(r.spotlight_overtime_hours));
+  const peak = Math.max(...north);
+  const peakRuns = ot.filter(r => Number(r.spotlight_overtime_hours) > peak * 0.5);
+  const lastPeak = peakRuns[peakRuns.length - 1];
+  const after = ot.filter(r => r.pay_date > lastPeak.pay_date);
+  const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1);
+  const peakAvg = avg(peakRuns.map(r => Number(r.spotlight_overtime_hours)));
+  const afterAvg = avg(after.map(r => Number(r.spotlight_overtime_hours)));
+  const vac = R.vacancyByRun;
+  const vacPeak = vac.reduce((m, r) => Number(r.vacancy_rate) > Number(m.vacancy_rate) ? r : m, vac[0]);
+  const vacNow = vac[vac.length - 1];
+  const allocated = R.laborCostByDeptSite.reduce((t, r) => t + Number(r.allocated_cost), 0);
+  const people = R.peopleInStep[0];
+  const wins = [
+    { label: "HRIS and payroll in step", big: `${people.same_rate} of ${people.hris_active}`,
+      p: `active people match across the HRIS and payroll on employee number and pay rate. ${people.hris_active - people.same_rate} need a quick update; they are in the list below with an owner.` },
+    { label: "Ties to the ledger", big: `${s.runs_fully_matched} of ${s.pay_runs}`,
+      p: `pay runs match the ledger to the cent, line by line. ${num(s.segments_matched)} of ${num(s.segments)} account and cost center lines agree on ${money(s.payroll_total)} in pay.` },
+    { label: "Overtime eased", big: pct(1 - afterAvg / peakAvg),
+      p: `less overtime in ${spotName} after its open seats were filled: ${num(peakAvg, 0)} hours a pay run at the peak, ${num(afterAvg, 0)} since.` },
+    { label: "Seats filled", big: `${pct(vacPeak.vacancy_rate, 1)} → ${pct(vacNow.vacancy_rate, 1)}`,
+      p: `vacancy rate, from its high on ${short(vacPeak.as_of)} to ${short(vacNow.as_of)}. ${num(vacNow.vacant_positions)} budgeted ${Number(vacNow.vacant_positions) === 1 ? "seat" : "seats"} open today.` },
+    { label: "Every dollar placed", big: money(allocated),
+      p: `of ${LB.site} administration spread across ${LB.departments} by a written-down rule, so each ${LB.department}\u2019s cost includes the front desk and the building, not just its own staff.` },
+  ];
+  $("win-cards").innerHTML = wins.map(w => `<div class="win"><div class="label">${esc(w.label)}</div><div class="big">${esc(w.big)}</div><p>${esc(w.p)}</p></div>`).join("");
+
+  // ---------------------------------------------------------------- cost grid
+  const lc = R.laborCostByDeptSite;
+  const sites = [...new Map(lc.map(r => [r.site_code, r.site_name])).entries()].filter(([c]) => c !== "UNMAPPED");
+  const depts = [...new Map(lc.filter(r => r.dept_code !== "ADM").map(r => [r.dept_code, r.dept_name])).entries()];
+  const cell = (p, si) => lc.filter(r => r.dept_code === p && r.site_code === si).reduce((t, r) => t + Number(r.loaded_cost), 0);
+  const maxCell = Math.max(...depts.flatMap(([p]) => sites.map(([si]) => cell(p, si))));
+  const heat = v => v ? `background:rgba(34,192,178,${(0.08 + 0.42 * v / maxCell).toFixed(2)})` : "";
+  const rows = depts.map(([p, name]) => {
+    const values = sites.map(([si]) => cell(p, si));
+    const unm = cell(p, "UNMAPPED");
+    const total = values.reduce((a, b) => a + b, 0) + unm;
+    return { cells: [esc(p === "UNMAPPED" ? "Not mapped yet" : name),
+                     ...values.map(v => `<span style="display:block;${heat(v)};padding:2px 6px;border-radius:3px">${v ? money(v) : "-"}</span>`),
+                     money(total)] };
+  });
+  const siteTotals = sites.map(([si]) => lc.filter(r => r.site_code === si).reduce((t, r) => t + Number(r.loaded_cost), 0));
+  const grand = lc.reduce((t, r) => t + Number(r.loaded_cost), 0);
+  rows.push({ cls: "total", cells: [`All ${LB.departments}`, ...siteTotals.map(v => money(v)), money(grand)] });
+  $("cost-grid").innerHTML = table([LB.Department, ...sites.map(([, n]) => n), "Total"], rows,
+    sites.map((_, i) => i + 1).concat([sites.length + 1]));
+
+  // ---------------------------------------------------------------- monthly stacked bars
+  const palette = ["#16304A", "#22C0B2", "#8EA0B4", "#0D7A72", "#C9D3DE", "#FD6846"];
+  const months = [...new Set(R.laborCostByMonth.map(r => r.pay_month))];
+  const progCodes = depts.map(([p]) => p);
+  const monthTotals = months.map(m => R.laborCostByMonth.filter(r => r.pay_month === m).reduce((t, r) => t + Number(r.loaded_cost), 0));
+  const W = 640, H = 220, pad = 40, bw = (W - pad * 2) / months.length * 0.6;
+  const yMax = Math.max(...monthTotals) * 1.1;
+  let svg = `<svg viewBox="0 0 ${W} ${H + 30}" width="100%" role="img" aria-label="Loaded labor cost by month">`;
+  months.forEach((m, i) => {
+    const x = pad + (i + 0.2) * (W - pad * 2) / months.length;
+    let y = H;
+    progCodes.forEach((p, k) => {
+      const v = R.laborCostByMonth.filter(r => r.pay_month === m && r.dept_code === p).reduce((t, r) => t + Number(r.loaded_cost), 0);
+      const h = v / yMax * (H - 10);
+      if (h > 0) { y -= h; svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${palette[k % palette.length]}"><title>${esc(monthName(m))} ${esc(p)}: ${money(v)}</title></rect>`; }
+    });
+    svg += `<text x="${x + bw / 2}" y="${H + 16}" text-anchor="middle" font-size="12">${monthName(m)}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="11">${money(monthTotals[i] / 1000)}k</text>`;
+  });
+  $("month-chart").innerHTML = svg + "</svg>";
+  $("month-legend").innerHTML = depts.map(([p, n], k) => `<span style="--c:${palette[k % palette.length]}">${esc(p === "UNMAPPED" ? "Not mapped yet" : n)}</span>`).join("");
+  $("month-legend").insertAdjacentHTML("beforeend", '<span class="muted">May and October each had three pay dates; the other months had two.</span>');
+
+  // ---------------------------------------------------------------- overtime bars
+  const otMax = Math.max(...ot.map(r => Number(r.overtime_hours))) * 1.15;
+  const OW = 480, OH = 200, obw = (OW - 30) / ot.length * 0.7;
+  let otSvg = `<svg viewBox="0 0 ${OW} ${OH + 30}" width="100%" role="img" aria-label="Overtime hours per pay run">`;
+  ot.forEach((r, i) => {
+    const x = 20 + i * (OW - 30) / ot.length;
+    const total = Number(r.overtime_hours), n = Number(r.spotlight_overtime_hours);
+    const hRest = (total - n) / otMax * (OH - 10), hNorth = n / otMax * (OH - 10);
+    otSvg += `<rect x="${x}" y="${OH - hRest}" width="${obw}" height="${hRest}" fill="var(--navy-soft)"><title>${short(r.pay_date)}: ${num(total - n, 1)} h elsewhere</title></rect>`;
+    otSvg += `<rect x="${x}" y="${OH - hRest - hNorth}" width="${obw}" height="${hNorth}" fill="var(--teal)"><title>${short(r.pay_date)}: ${num(n, 1)} h in ${esc(spotName)}</title></rect>`;
+    if (i % 2 === 0) otSvg += `<text x="${x + obw / 2}" y="${OH + 16}" text-anchor="middle" font-size="11">${short(r.pay_date)}</text>`;
+  });
+  $("ot-chart").innerHTML = otSvg + "</svg>";
+
+  // ---------------------------------------------------------------- vacancy line
+  const vMax = Math.max(...vac.map(r => Number(r.vacancy_rate))) * 1.25;
+  const pt = (r, i) => [20 + i * (OW - 40) / (vac.length - 1), OH - Number(r.vacancy_rate) / vMax * (OH - 20)];
+  let vSvg = `<svg viewBox="0 0 ${OW} ${OH + 30}" width="100%" role="img" aria-label="Vacancy rate at each pay period end">`;
+  vSvg += `<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="${vac.map((r, i) => pt(r, i).join(",")).join(" ")}"/>`;
+  vac.forEach((r, i) => {
+    const [x, y] = pt(r, i);
+    vSvg += `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--teal)"><title>${short(r.as_of)}: ${pct(r.vacancy_rate, 1)}, ${r.vacant_positions} of ${r.budgeted_positions} seats open</title></circle>`;
+    if (i % 2 === 0) vSvg += `<text x="${x}" y="${OH + 16}" text-anchor="middle" font-size="11">${short(r.as_of)}</text>`;
+    if (i === 0 || i === vac.length - 1 || r === vacPeak) vSvg += `<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="11">${pct(r.vacancy_rate, 1)}</text>`;
+  });
+  $("vacancy-chart").innerHTML = vSvg + "</svg>";
+  $("open-now").textContent = "Open today: " + (R.openPositions.length
+    ? R.openPositions.map(r => `${r.vacant_positions} in ${r.cost_center}`).join(", ")
+    : "none") + ". Seasonal seats count only during the season they are budgeted for.";
+
+  // ---------------------------------------------------------------- utilization bars
+  const util = R.utilizationByDept;
+  const UW = 480, rowH = 30;
+  let uSvg = `<svg viewBox="0 0 ${UW} ${util.length * rowH + 10}" width="100%" role="img" aria-label="Utilization">`;
+  const uMax = Math.max(1.2, ...util.map(r => Number(r.utilization)));
+  const scale = v => v / uMax * (UW - 200);
+  util.forEach((r, i) => {
+    const y = i * rowH + 6, u = Number(r.utilization);
+    uSvg += `<text x="0" y="${y + 15}" font-size="12">${esc(r.dept_name)}</text>`;
+    uSvg += `<rect x="150" y="${y + 3}" width="${scale(u)}" height="16" rx="2" fill="${u > 1 ? "var(--navy)" : "var(--teal)"}"/>`;
+    uSvg += `<text x="${150 + scale(u) + 6}" y="${y + 15}" font-size="12">${pct(u)}</text>`;
+  });
+  uSvg += `<line x1="${150 + scale(1)}" x2="${150 + scale(1)}" y1="0" y2="${util.length * rowH + 6}" stroke="var(--coral)" stroke-dasharray="3 3"/>`;
+  $("util-chart").innerHTML = uSvg + "</svg>";
+
+  // ---------------------------------------------------------------- forecast
+  const fc = R.staffingForecast;
+  $("forecast-method").textContent = (fc[0]?.method || "") + " It shows where recent hours run above or below the budget, as a prompt for a staffing conversation.";
+  $("forecast-table").innerHTML = table([LB.CostCenter, "FTE at recent pace", "Budgeted FTE", "Difference"],
+    fc.slice(0, 8).map(r => ({ cells: [esc(r.cost_center), num(r.fte_at_pace, 1), num(r.budgeted_fte, 1),
+      `<span class="pill ${Number(r.fte_gap) > 0 ? "gap" : "ok"}">${Number(r.fte_gap) > 0 ? "+" : ""}${num(r.fte_gap, 1)}</span>`] })), [1, 2, 3]);
+
+  // ---------------------------------------------------------------- reconciliation
+  $("recon-table").innerHTML = table(["Pay run", "Paid", "Payroll", "Ledger", "Lines that agree", ""],
+    R.agreedTotals.map(r => ({ cells: [esc(r.pay_run_id), short(r.pay_date), money(r.payroll_total, 2), money(r.ledger_total, 2),
+      `${r.segments_matched} of ${r.segments}`,
+      Number(r.variance) === 0 ? '<span class="pill ok">Matches</span>' : `<span class="pill gap">${money(r.variance, 2)} to explain</span>`] })), [2, 3, 4]);
+  const ex = R.exceptions;
+  const typeName = { PAYROLL_LEDGER_VARIANCE: "Payroll and ledger differ", PAYROLL_ONLY: "Paid, not booked", LEDGER_ONLY: "Booked, not paid",
+    UNMAPPED_COST_CENTER: `New ${LB.costcenter}, not mapped yet`, PAID_AFTER_TERMINATION: "Paid after leaving", OVERTIME_SPIKE: "Overtime spike",
+    IN_HRIS_NOT_PAYROLL: "In the HRIS, not in payroll yet", IN_PAYROLL_NOT_HRIS: "In payroll, not in the HRIS", RATE_MISMATCH: "Pay rates differ",
+    REJECTED_ROW: "Record held back" };
+  $("exceptions").innerHTML = table(["What", "Detail", "Owner and next step"],
+    ex.map(r => ({ cells: [`<b>${esc(typeName[r.exception_type] || r.exception_type)}</b><br><span class="owner">${esc(r.record_key)}</span>`,
+      esc(r.detail), `<b>${esc(r.owner_role)}</b><br><span class="owner">${esc(r.next_step)}</span>`] })));
+
+  // ---------------------------------------------------------------- ops
+  const run = R.syncRuns[0];
+  $("steps").innerHTML = table(["Step", "Staged", "Inserted", "Updated", "Rejected"],
+    R.syncSteps.map(r => ({ cells: [esc(r.step_name), num(r.rows_staged), num(r.rows_inserted), num(r.rows_updated), num(r.rows_rejected)] })), [1, 2, 3, 4]);
+  if (run) $("sync-meta").innerHTML = `<span><b>Run ${run.sync_run_id}</b> ${esc(run.status)}</span><span><b>${num(run.pages_fetched)}</b> API pages</span>` +
+    `<span><b>${num(run.http_retries)}</b> ${run.status === "Succeeded" ? "retries, all recovered" : "retries"}</span><span><b>${num(run.token_requests)}</b> OAuth tokens</span>`;
+  $("jobs").innerHTML = R.opsJobs.length
+    ? table(["Job", "Outcome", "Detail"], R.opsJobs.map(r => ({ cells: [esc(r.job_name), `<span class="pill ${r.outcome === "Succeeded" ? "ok" : "gap"}">${esc(r.outcome)}</span>`,
+      esc(r.detail.length > 170 ? r.detail.slice(0, 170) + "…" : r.detail)] })))
+    : '<p class="muted">No operations jobs recorded yet.</p>';
+})();
+// Screenshot mode for the README: ?only=<section id> shows one section (scripts/screenshots.sh).
+(() => {
+  const only = new URLSearchParams(location.search).get("only");
+  if (!only) return;
+  document.body.classList.add("shot");
+  document.querySelectorAll("main > div, main > section, footer").forEach(el => { if (el.id !== only) el.style.display = "none"; });
+})();
+</script>
+</body>
+</html>

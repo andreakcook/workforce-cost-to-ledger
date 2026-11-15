@@ -1,0 +1,15 @@
+cost_center,dept_code,dept_name,site_code,site_name,allocation_role
+SVC-NOR,SVC,Client Services,NOR,North,DIRECT
+SVC-LAK,SVC,Client Services,LAK,Lakeside,DIRECT
+SVC-DTN,SVC,Client Services,DTN,Downtown,DIRECT
+CAR-NOR,CAR,Care Services,NOR,North,DIRECT
+CAR-LAK,CAR,Care Services,LAK,Lakeside,DIRECT
+CAR-DTN,CAR,Care Services,DTN,Downtown,DIRECT
+GST-NOR,GST,Guest Experience,NOR,North,DIRECT
+GST-LAK,GST,Guest Experience,LAK,Lakeside,DIRECT
+GST-DTN,GST,Guest Experience,DTN,Downtown,DIRECT
+SEA-NOR,SEA,Seasonal Operations,NOR,North,DIRECT
+SEA-LAK,SEA,Seasonal Operations,LAK,Lakeside,DIRECT
+ADM-NOR,ADM,Location Administration,NOR,North,SHARED
+ADM-LAK,ADM,Location Administration,LAK,Lakeside,SHARED
+ADM-DTN,ADM,Location Administration,DTN,Downtown,SHARED

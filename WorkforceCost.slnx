@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MockSystems/MockSystems.csproj" />
+    <Project Path="src/WorkforceSync/WorkforceSync.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorkforceSync.Tests/WorkforceSync.Tests.csproj" />
+  </Folder>
+</Solution>
