@@ -205,6 +205,18 @@ dotnet run --project src/WorkforceSync -- export    # writes view/results.js; op
 - The staffing forecast is a trailing average, not a prediction model.
 - The workforce view is a static page built from one run, not a live dashboard. A Power BI report could read the same `wf` views.
 
+## Taking it to production
+
+Sample data modeled on how an HRIS, a payroll provider and a finance system run side by side. A rollout would add:
+
+- The employer's own HRIS and payroll provider in place of the mocks, with field names mapped in one file and a client certificate where the provider requires one
+- The same change history on pay lines, payroll workers and ledger lines that employee records have today
+- A Power BI report reading the same views in place of the static page
+- Scheduling on the on-premises Windows server, through Task Scheduler or SQL Server Agent
+- The maintained Microsoft package for retries in place of the hand-written handler
+
+Choices and trade-offs: [docs/decisions.md](docs/decisions.md).
+
 ## What's in this repo
 
 ```
