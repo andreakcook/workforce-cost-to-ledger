@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workforce Cost to Ledger</title>
-<meta name="description" content="Labor cost by department and site, overtime, vacancy, utilization and a payroll-to-ledger check, from a real SQL Server run on fictional sample data.">
+<meta name="description" content="Labor cost by department and site, overtime, vacancy, utilization and a payroll-to-ledger check, from a real SQL Server run on sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Sora:wght@600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -63,9 +63,9 @@
     <p class="lede">The HRIS knows who is on staff, the payroll provider knows what everyone was paid, and the finance system knows what was booked.
     This page is the output of one real run: a C# service pulled the HRIS and payroll provider APIs, plus finance's ledger export, into an on-premises SQL Server,
     T-SQL allocated every dollar to a {department} and {site}, and the payroll register was checked against the ledger.
-    The sample employer, {Org}, is invented: three {sites}, hourly and salaried staff, a seasonal peak.</p>
+    The employer has three {sites}, hourly and salaried staff, and a seasonal peak.</p>
     <div class="beats">
-      <div class="beat"><b>The pain</b>For most multi-site employers, labor is the biggest line in the budget, and the number changes depending on who you ask. HR counts heads, payroll counts dollars, finance counts accounts.</div>
+      <div class="beat"><b>What happens today</b>For most multi-site employers, labor is the biggest line in the budget, and the number changes depending on who you ask. HR counts heads, payroll counts dollars, finance counts accounts.</div>
       <div class="beat"><b>The question</b>"When leadership asks what one {department} at one {site} really costs to staff, how long does it take to answer, and whose number is it?"</div>
       <div class="beat"><b>The answer</b>Labor cost by {department} and {site} that ties to the ledger to the cent, with overtime, vacancies and utilization beside it, and a short list of what needs a person's attention.</div>
     </div>
@@ -128,9 +128,9 @@
 
   <footer>
     <p id="generated"></p>
-    <p>Fictional employer ({Org}) and synthetic data. <i>●</i> Andrea K. Cook ·
+    <p>{Org}. Modeled on real finance and operations work. Sample data throughout, so client information stays private. <i>●</i> Andrea K. Cook ·
     <a href="https://github.com/andreakcook/workforce-cost-to-ledger">Repository</a> ·
-    <a href="https://andreakcook.github.io">More builds</a></p>
+    <a href="https://andreakcook.github.io">More solutions</a></p>
   </footer>
 </main>
 <script src="results.js"></script>
@@ -166,9 +166,12 @@
     `<table><thead><tr>${head.map((h, i) => `<th class="${numeric.includes(i) ? "num" : ""}">${esc(h)}</th>`).join("")}</tr></thead>` +
     `<tbody>${rows.map(r => `<tr class="${r.cls || ""}">${r.cells.map((c, i) => `<td class="${numeric.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 
+  // Backup file names end in a date and time; show the name without it.
+  const withoutFileStamp = text => text.replace(/_\d{8}_\d{6}(?=\.bak)/g, "");
+
   const s = R.summary[0];
-  $("period").textContent = `${s.pay_runs} biweekly pay runs, paid ${short(s.first_pay_date)} to ${short(s.last_pay_date)}, 2026. Fictional sample data.`;
-  $("generated").textContent = `Generated ${R.generatedAt} from a real run on SQL Server 2022 in a container standing in for an on-premises server.`;
+  $("period").textContent = `${s.pay_runs} biweekly pay runs, paid ${short(s.first_pay_date)} to ${short(s.last_pay_date)}, 2026. Sample data.`;
+  $("generated").textContent = "From a real run on SQL Server 2022 in a container standing in for an on-premises server.";
 
   // ---------------------------------------------------------------- wins first
   const ot = R.overtimeByRun;
@@ -325,7 +328,7 @@
     `<span><b>${num(run.http_retries)}</b> ${run.status === "Succeeded" ? "retries, all recovered" : "retries"}</span><span><b>${num(run.token_requests)}</b> OAuth tokens</span>`;
   $("jobs").innerHTML = R.opsJobs.length
     ? table(["Job", "Outcome", "Detail"], R.opsJobs.map(r => ({ cells: [esc(r.job_name), `<span class="pill ${r.outcome === "Succeeded" ? "ok" : "gap"}">${esc(r.outcome)}</span>`,
-      esc(r.detail.length > 170 ? r.detail.slice(0, 170) + "…" : r.detail)] })))
+      esc(withoutFileStamp(r.detail).length > 170 ? withoutFileStamp(r.detail).slice(0, 170) + "…" : withoutFileStamp(r.detail))] })))
     : '<p class="muted">No operations jobs recorded yet.</p>';
 })();
 // Screenshot mode for the README: ?only=<section id> shows one section (scripts/screenshots.sh).

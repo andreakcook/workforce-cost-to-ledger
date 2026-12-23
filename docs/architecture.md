@@ -2,7 +2,7 @@
 
 ## The shape
 
-Three systems each own part of the workforce picture. The build brings them together on a server the client controls, and keeps every system as the source of truth for what it owns.
+Three systems each own part of the workforce picture. The solution brings them together on a server the client controls, and keeps every system as the source of truth for what it owns.
 
 | System | Owns | How it is read |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Workforce Cost database health: All good
 
-Server `127.0.0.1,14333`, database `WorkforceCost`, checked 2026-11-14 18:30.
+Server `127.0.0.1,14333`, database `WorkforceCost`.
 
 ## All checks
 
@@ -9,7 +9,7 @@ Server `127.0.0.1,14333`, database `WorkforceCost`, checked 2026-11-14 18:30.
 | SQL Server reachable | Good | SQL Server 16.0.4325.4, Developer Edition (64-bit). |
 | Database online | Good | WorkforceCost is online, FULL recovery. |
 | Last full backup | Good | Finished 0 min ago, with checksums. |
-| Restore test | Good | Succeeded 0 min ago. Restored /var/opt/mssql/backup/WorkforceCost_FULL_20261114_233012.bak as WorkforceCost_RestoreTest, DBCC CHECKDB clean, 17 tables and 4706 rows match. Copy dropped. |
+| Restore test | Good | Succeeded 0 min ago. Restored /var/opt/mssql/backup/WorkforceCost_FULL.bak as WorkforceCost_RestoreTest, DBCC CHECKDB clean, 17 tables and 4706 rows match. Copy dropped. |
 | Last sync | Good | Run 2 succeeded 0 min ago. |
 | Source API retries | Good | 8 retries and 2 token requests in the last run; all recovered. |
 | Index fragmentation | Good | No index of 100+ pages is over 30% fragmented. |

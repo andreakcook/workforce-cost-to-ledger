@@ -1,6 +1,6 @@
-"""Generate the fictional Kestrel Point Group workforce data.
+"""Generate the sample workforce data for a three-location employer.
 
-Kestrel Point Group is an invented multi-site employer: three locations, each with departments that staff
+The employer is a multi-site sample: three locations, each with departments that staff
 hourly and salaried people. The same shape fits a growing business, a multi-site service company, a clinic
 group, a recreation or sports facility, or a community organization; only the labels change
 (Labels in src/WorkforceSync/appsettings.json).
@@ -9,7 +9,7 @@ Three systems, the way most employers run them, each owning part of the picture:
   HRIS               who works here: employee number, position, department and location, approved pay rate
   payroll provider   who gets paid: its own worker ids (linked to the HRIS by employee number), timecards, pay runs
   finance system     what was booked: the general ledger, plus finance's cost center map and position budget
-Everything here is invented. The shapes match what these systems export in real life, so moving to a
+Everything here is sample data. The shapes match what these systems export in real life, so moving to a
 client's data means pointing the sync at their APIs and files, not rebuilding (docs/decisions.md).
 
 Outputs

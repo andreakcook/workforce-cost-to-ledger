@@ -16,7 +16,7 @@ Each one: what was chosen, what else was on the table, and why.
 ## Labels are settings; the database stays neutral
 
 **Chosen:** the database says `site` and `dept`. What people see (Location, Branch, Clinic; Department, Program, Service line) comes from `Labels` in `appsettings.json`.
-**Why:** the same build serves a company, a clinic group or a nonprofit without touching the SQL.
+**Why:** the same solution serves a company, a clinic group or a nonprofit without touching the SQL.
 
 ## A console app on a schedule, not a hosted service
 
@@ -28,7 +28,7 @@ Each one: what was chosen, what else was on the table, and why.
 
 **Chosen:** a small hand-written `RetryHandler` (backoff with jitter, `Retry-After`, per-attempt timeout).
 **Alternative:** `Microsoft.Extensions.Http.Resilience` (Polly).
-**Why:** in a demo, every rule is visible and unit-tested in one file. In a client build I would use the Microsoft package: same behavior, maintained by someone else, with circuit breaking included.
+**Why:** in a demo, every rule is visible and unit-tested in one file. In a client rollout I would use the Microsoft package: same behavior, maintained by someone else, with circuit breaking included.
 
 ## Stage as text, judge in SQL
 
@@ -59,7 +59,7 @@ Each one: what was chosen, what else was on the table, and why.
 ## What the audit trail covers, and what it does not yet
 
 **Chosen:** every change to an HRIS employee record is kept (old and new values, which sync, who), and every sync run is logged with who ran it. Pay lines, payroll workers and ledger lines are updated in place and carry the sync run that last changed them.
-**Why, and the gap:** employee changes are where HRIS accuracy questions start, so they get full history first. A restated ledger or payroll amount, though, replaces the old value, so the evidence of an earlier variance is gone once it is corrected. A client build should add the same audit trigger to `core.pay_line`, `core.payroll_worker` and `core.gl_line`, or use system-versioned temporal tables, before anyone relies on it for an audit.
+**Why, and the gap:** employee changes are where HRIS accuracy questions start, so they get full history first. A restated ledger or payroll amount, though, replaces the old value, so the evidence of an earlier variance is gone once it is corrected. A client rollout should add the same audit trigger to `core.pay_line`, `core.payroll_worker` and `core.gl_line`, or use system-versioned temporal tables, before anyone relies on it for an audit.
 
 ## Housekeeping deletes
 
@@ -73,4 +73,4 @@ Three things are deleted on purpose, none of them a record of what happened: sta
 ## A static view, not a live dashboard
 
 **Chosen:** the exporter writes the `wf` and `recon` views to `view/results.js`, and a static page renders them.
-**Why:** no database exposed to the internet and no hosting cost for a portfolio piece. A Power BI report can read the same views in a client build.
+**Why:** no database exposed to the internet and no hosting cost for a portfolio piece. A Power BI report can read the same views in a client rollout.

@@ -10,24 +10,22 @@
 **Try it live:** [Workforce view from a real run (static snapshot)](https://andreakcook.github.io/workforce-cost-to-ledger/view/index.html)  
 **Stack:** C# · SQL Server · T-SQL · PowerShell  
 **Tests:** 65 passing  
-**More builds:** [andreakcook.github.io](https://andreakcook.github.io)
+**More solutions:** [andreakcook.github.io](https://andreakcook.github.io)
 <!-- /portfolio:glance -->
 
-## The problem and how we found it
+## The problem
 
-**The pain.** Labor is usually the biggest line in the budget, and the number depends on who you ask. The HRIS counts people and positions, the payroll provider counts dollars paid, and the finance system counts what was booked. When leadership asks what one department at one location really costs to staff, the answer takes days and comes with caveats.
+**What happens today.** Labor is usually the biggest line in the budget, and the number depends on who you ask. The HRIS counts people and positions, the payroll provider counts dollars paid, and the finance system counts what was booked. When leadership asks what one department at one location really costs to staff, the answer takes days and comes with caveats.
 
-**The discovery question that surfaces it.** "When leadership asks what one department at one location costs to staff, how long does it take to answer, and whose number is it?"
+**The question to ask.** "When leadership asks what one department at one location costs to staff, how long does it take to answer, and whose number is it?"
 
-**The answer, in one line.** A C# service pulls the HRIS and the payroll provider's APIs into an on-premises SQL Server with the ledger, T-SQL places every dollar on a department and location and ties it to the ledger to the cent, and everything that does not line up becomes a short list with an owner.
+**What this does about it.** A C# service pulls the HRIS and the payroll provider's APIs into an on-premises SQL Server with the ledger, T-SQL places every dollar on a department and location and ties it to the ledger to the cent, and everything that does not line up becomes a short list with an owner.
 
-The longer version:
+Each system does its own job well, and the problems start where one hands off to the next. A new hire is active in the HRIS before payroll has set them up. An approved raise reaches the HRIS but not payroll. A new cost center opens in the HRIS before finance adds it to the map. A payroll journal is keyed by hand and comes in short. It's a normal result of three good systems each owning part of the picture.
 
-Each system does its own job well. The trouble is in the seams. A new hire is active in the HRIS before payroll has set them up. An approved raise reaches the HRIS but not payroll. A new cost center opens in the HRIS before finance adds it to the map. A payroll journal is keyed by hand and comes in short. None of these is anyone doing a bad job; they are what happens when three good systems each own part of the picture.
+This repo answers the question for a three-location employer: five departments, hourly and salaried staff, a seasonal peak, and 13 biweekly pay runs from May to October 2026. Modeled on real finance and operations work. Sample data throughout, so client information stays private.
 
-This repo answers the question for one fictional employer, Kestrel Point Group: three locations, five departments, hourly and salaried staff, a seasonal peak, and 13 biweekly pay runs from May to October 2026. All data is invented.
-
-**Where else this fits.** Any employer that runs an HRIS, a payroll provider and a finance system side by side: growing businesses, multi-site service companies, healthcare and clinics, recreation and sports facilities, community organizations and nonprofits. The labels are settings, so the same build says Location and Department for a company, Branch and Program for a nonprofit, or Clinic and Service line for a clinic group.
+**Where else this fits.** Any employer that runs an HRIS, a payroll provider and a finance system side by side: growing businesses, multi-site service companies, healthcare and clinics, recreation and sports facilities, community organizations and nonprofits. The labels are settings, so the same solution says Location and Department for a company, Branch and Program for a nonprofit, or Clinic and Service line for a clinic group.
 
 ## How it works
 
@@ -230,4 +228,4 @@ docs/          architecture, decisions, execution plans, screenshots
 reports/       a sample health report
 ```
 
-Built by Andrea K. Cook. Fictional employer and synthetic data throughout.
+Built by Andrea K. Cook. Modeled on real finance and operations work. Sample data throughout, so client information stays private.

@@ -4,7 +4,7 @@ window.WORKFORCE_RESULTS = {
     "CostCenter": "Cost center",
     "Department": "Department",
     "Departments": "Departments",
-    "OrganizationName": "Kestrel Point Group",
+    "OrganizationName": "Three-location employer",
     "Site": "Location",
     "Sites": "Locations"
   },

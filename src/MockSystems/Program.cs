@@ -8,7 +8,7 @@ using MockSystems;
 // Stand-ins for two cloud systems an employer runs side by side: an HRIS (who works here) and a payroll provider
 // (who gets paid). Each has its own OAuth 2.0 client credentials, its own short-lived tokens and its own ids.
 // They behave the way real vendor APIs do: paged results and the occasional 429 or 503 a client must ride out.
-// Everything served is fictional sample data.
+// Everything served is sample data.
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOptions<MockSystemsOptions>()
     .Bind(builder.Configuration.GetSection(MockSystemsOptions.Section))

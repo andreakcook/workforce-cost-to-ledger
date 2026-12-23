@@ -53,9 +53,9 @@ internal sealed class ScriptedHandler(Func<HttpRequestMessage, int, HttpResponse
 internal sealed class MockSystemsHost(Dictionary<string, string?>? overrides = null) : WebApplicationFactory<MockSystemsOptions>
 {
     // Throwaway values for the in-memory test server only. Real runs read Hris__ClientSecret and Payroll__ClientSecret from the environment.
-    public const string HrisClientId = "kestrel-sync-hris-test";
+    public const string HrisClientId = "workforce-sync-hris-test";
     public const string HrisSecret = "test-only-hris-secret";
-    public const string PayrollClientId = "kestrel-sync-payroll-test";
+    public const string PayrollClientId = "workforce-sync-payroll-test";
     public const string PayrollSecret = "test-only-payroll-secret";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
